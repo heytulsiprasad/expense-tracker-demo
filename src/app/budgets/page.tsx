@@ -1,29 +1,35 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { getBrowserSupabase } from "@/lib/supabaseClient";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function BudgetsPage() {
-  const router = useRouter();
-  const supabase = getBrowserSupabase();
-  useEffect(() => {
-    (async () => {
-      if (!supabase) {
-        router.replace("/");
-        return;
-      }
-      const { data } = await supabase.auth.getUser();
-      if (!data.user) router.replace("/");
-    })();
-  }, [router, supabase]);
-
   return (
-    <div className="min-h-screen p-6">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-2xl font-semibold mb-4">Budgets</h1>
-        <p className="text-sm text-gray-500">Stub page (Phase 1).</p>
-      </div>
+    <div className="grid gap-6 max-w-3xl">
+      <Card>
+        <CardHeader>
+          <CardTitle>Monthly Budget</CardTitle>
+          <CardDescription>Static preview form</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="month">Month</Label>
+              <Input id="month" placeholder="2025-09-01" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="amount">Amount</Label>
+              <Input id="amount" placeholder="50000" />
+            </div>
+            <div className="sm:col-span-2 flex gap-2">
+              <Button>Save</Button>
+              <Button variant="outline">Reset</Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
