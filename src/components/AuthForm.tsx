@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { getBrowserSupabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
 
 export default function AuthForm() {
@@ -11,14 +11,16 @@ export default function AuthForm() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const supabase = getBrowserSupabase();
   useEffect(() => {
+    if (!supabase) return;
     const { data: listener } = supabase.auth.onAuthStateChange(async (event) => {
       if (event === "SIGNED_IN") {
         router.replace("/dashboard");
       }
     });
     return () => listener.subscription.unsubscribe();
-  }, [router]);
+  }, [router, supabase]);
 
   async function signInWithMagicLink(e: React.FormEvent) {
     e.preventDefault();
@@ -26,6 +28,12 @@ export default function AuthForm() {
     setError(null);
     setMessage(null);
     try {
+      if (!supabase) {
+        setError(
+          "Supabase not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY."
+        );
+        return;
+      }
       const siteUrl = typeof window !== "undefined" ? window.location.origin : undefined;
       const { error: signInError } = await supabase.auth.signInWithOtp({
         email: email.trim(),
@@ -75,4 +83,3 @@ export default function AuthForm() {
     </div>
   );
 }
-

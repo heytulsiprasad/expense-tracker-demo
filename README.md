@@ -43,6 +43,49 @@ Notes:
 - UI uses the Supabase anon client only.
 - No database schema or writes are implemented in this phase.
 
+## Phase 2 — Expenses CRUD (DB + RLS)
+
+Run the migrations and enable RLS, then seed default categories. You can use the Supabase MCP agent (recommended) by pasting these Agent Instruction Blocks into your IDE agent:
+
+Create tables + RLS
+
+```
+<agent-task name="bootstrap-db" intent="migrate" dryRun="false">
+  <tool>db.migrate</tool>
+  <inputs>{"sql": "<PASTE contents of migrations/000_bootstrap.sql then migrations/010_rls.sql>"}</inputs>
+  <success-criteria>
+    - Tables exist; RLS enabled; no duplicate constraints.
+    - Operation is idempotent (re-running causes no errors).
+  </success-criteria>
+</agent-task>
+```
+
+Seed categories
+
+```
+<agent-task name="seed-default-categories" intent="seed" dryRun="false">
+  <tool>db.seed</tool>
+  <inputs>{
+    "table": "categories",
+    "rows": [
+      {"user_id": "$auth.uid", "name": "Food",      "emoji": "🍲", "is_default": true},
+      {"user_id": "$auth.uid", "name": "Transport", "emoji": "🛵", "is_default": true},
+      {"user_id": "$auth.uid", "name": "Bills",     "emoji": "💡", "is_default": true},
+      {"user_id": "$auth.uid", "name": "Fun",       "emoji": "🎉", "is_default": true},
+      {"user_id": "$auth.uid", "name": "Shopping",  "emoji": "🛍️", "is_default": true},
+      {"user_id": "$auth.uid", "name": "Other",     "emoji": "📦", "is_default": true}
+    ]
+  }</inputs>
+  <success-criteria>
+    - 6 rows inserted or already present (unique on user_id,name).
+  </success-criteria>
+</agent-task>
+```
+
+Manual fallback: Open `/transactions` and click “Seed default categories” (client-side insert via RLS).
+
+Once the schema exists, `/transactions` lets you add, edit, and delete your own expenses. RLS enforces per-user isolation.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -2,16 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
+import { getBrowserSupabase } from "@/lib/supabaseClient";
 import AuthForm from "@/components/AuthForm";
 
 export default function Home() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
+  const supabase = getBrowserSupabase();
 
   useEffect(() => {
     let mounted = true;
     (async () => {
+      if (!supabase) {
+        setChecking(false);
+        return;
+      }
       const { data } = await supabase.auth.getSession();
       if (!mounted) return;
       if (data.session) {

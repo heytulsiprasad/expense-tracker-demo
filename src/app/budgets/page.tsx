@@ -2,16 +2,21 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
+import { getBrowserSupabase } from "@/lib/supabaseClient";
 
 export default function BudgetsPage() {
   const router = useRouter();
+  const supabase = getBrowserSupabase();
   useEffect(() => {
     (async () => {
+      if (!supabase) {
+        router.replace("/");
+        return;
+      }
       const { data } = await supabase.auth.getUser();
       if (!data.user) router.replace("/");
     })();
-  }, [router]);
+  }, [router, supabase]);
 
   return (
     <div className="min-h-screen p-6">
@@ -22,4 +27,3 @@ export default function BudgetsPage() {
     </div>
   );
 }
-

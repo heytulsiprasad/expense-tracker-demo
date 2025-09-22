@@ -1,17 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { getBrowserSupabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
 
 export default function DashboardPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState<string | null>(null);
+  const supabase = getBrowserSupabase();
 
   useEffect(() => {
     let mounted = true;
     (async () => {
+      if (!supabase) {
+        router.replace("/");
+        return;
+      }
       const { data } = await supabase.auth.getUser();
       if (!mounted) return;
       if (!data.user) {
@@ -27,6 +32,7 @@ export default function DashboardPage() {
   }, [router]);
 
   async function signOut() {
+    if (!supabase) return;
     await supabase.auth.signOut();
     router.replace("/");
   }
