@@ -1,8 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Expense Tracker — Phase 1 (Scaffold + Auth)
+
+This is a Next.js App Router project scaffolded for the expense-tracker demo. Phase 1 includes Supabase client setup, magic-link authentication, and route stubs.
 
 ## Getting Started
 
-First, run the development server:
+First, configure environment variables:
+
+1) Copy `.env.local.example` to `.env.local` and set values:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```
+
+2) Install dependencies:
+
+```
+npm install
+```
+
+3) Run the development server:
 
 ```bash
 npm run dev
@@ -14,11 +31,17 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). If authenticated you are redirected to `/dashboard`; otherwise you’ll see a magic-link sign-in form.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Routes added in Phase 1:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/` → Auth redirect + magic-link sign-in
+- `/dashboard` → Placeholder cards with loading states
+- `/transactions`, `/budgets`, `/settings` → Stub pages
+
+Notes:
+- UI uses the Supabase anon client only.
+- No database schema or writes are implemented in this phase.
 
 ## Learn More
 
