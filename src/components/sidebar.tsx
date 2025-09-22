@@ -3,6 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useAuth } from "@/components/auth-provider"
 import {
   BarChart3,
   CreditCard,
@@ -102,6 +103,7 @@ const secondaryNavigation = [
 
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const pathname = usePathname()
+  const { user } = useAuth()
 
   const QuickStats = () => (
     <div className="p-4 space-y-4">
@@ -307,17 +309,21 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-primary/5 to-primary/10 border border-primary/10 backdrop-blur">
               <div className="relative">
                 <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-purple-600 via-pink-600 to-orange-600 flex items-center justify-center shadow-lg">
-                  <span className="text-sm font-bold text-white">JD</span>
+                  <span className="text-sm font-bold text-white">
+                    {user?.email ? user.email.substring(0, 2).toUpperCase() : "U"}
+                  </span>
                 </div>
                 <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-green-500 rounded-full border-2 border-background flex items-center justify-center">
                   <Sparkles className="h-2 w-2 text-white" />
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold truncate">John Doe</p>
+                <p className="text-sm font-semibold truncate">
+                  {user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User'}
+                </p>
                 <p className="text-xs text-muted-foreground truncate flex items-center gap-1">
                   <span className="inline-block h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-                  Premium Member
+                  {user?.email || 'Premium Member'}
                 </p>
               </div>
             </div>

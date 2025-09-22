@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,7 +22,6 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { getBrowserSupabase } from "@/lib/supabaseClient";
-import AuthForm from "@/components/AuthForm";
 import {
   PlusCircle,
   TrendingUp,
@@ -43,23 +44,27 @@ function firstOfMonth(d = new Date()) {
 
 export default function Home() {
   const supabase = getBrowserSupabase();
-  const [userId, setUserId] = useState<string | null>(null);
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [budget, setBudget] = useState<number | null>(null);
   const [txs, setTxs] = useState<Tx[]>([]);
   const [cats, setCats] = useState<Category[]>([]);
 
   useEffect(() => {
+    // Redirect to login if not authenticated
+    if (!authLoading && !user) {
+      router.push('/login');
+      return;
+    }
+
+    if (!user || !supabase) {
+      setLoading(false);
+      return;
+    }
+
+    // Fetch user data
     (async () => {
-      if (!supabase) return setLoading(false);
-      const { data } = await supabase.auth.getUser();
-      const user = data.user;
-      if (!user) {
-        setUserId(null);
-        setLoading(false);
-        return;
-      }
-      setUserId(user.id);
       const monthStart = firstOfMonth();
       const monthStr = monthStart.toISOString().slice(0, 10);
       const monthEnd = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0)
@@ -82,7 +87,7 @@ export default function Home() {
       setCats(catRows ?? []);
       setLoading(false);
     })();
-  }, [supabase]);
+  }, [user, authLoading, supabase, router]);
 
   const spent = useMemo(() => txs.reduce((a, t) => a + Number(t.amount || 0), 0), [txs]);
   const catMap = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats]);
@@ -136,54 +141,21 @@ export default function Home() {
     );
   }
 
-  if (!userId) {
+  // Show loading state while checking auth
+  if (authLoading || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-purple-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
-        <div className="absolute inset-0 bg-grid-gray-100/50 dark:bg-grid-white/5 [mask-image:radial-gradient(ellipse_at_center,white,transparent)]" />
-
-        <div className="relative z-10 max-w-6xl w-full grid gap-8 md:grid-cols-2 items-center">
-          <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900/30 dark:to-blue-900/30 text-sm font-medium text-purple-700 dark:text-purple-300">
-              <Sparkles className="h-3 w-3" />
-              Premium Finance Tracker
-            </div>
-
-            <h1 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
-              Take Control of Your Finances
-            </h1>
-
-            <p className="text-xl text-muted-foreground">
-              Track expenses, set budgets, and achieve your financial goals with our beautifully designed dashboard.
-            </p>
-
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                { icon: BarChart3, label: "Advanced Analytics" },
-                { icon: Target, label: "Budget Tracking" },
-                { icon: Receipt, label: "Expense Management" },
-                { icon: TrendingUp, label: "Financial Insights" },
-              ].map((feature, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <feature.icon className="h-4 w-4 text-primary" />
-                  <span>{feature.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <Card className="relative overflow-hidden border-muted/50 shadow-2xl">
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-blue-500/10 to-cyan-500/10" />
-            <CardHeader className="relative z-10">
-              <CardTitle className="text-2xl">Welcome Back</CardTitle>
-              <CardDescription>Sign in to access your dashboard</CardDescription>
-            </CardHeader>
-            <CardContent className="relative z-10">
-              <AuthForm />
-            </CardContent>
-          </Card>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="h-12 w-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
+  }
+
+  // This shouldn't happen as we redirect in useEffect, but just in case
+  if (!user) {
+    return null;
   }
 
   return (
@@ -193,7 +165,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-grid-white/10 [mask-image:linear-gradient(0deg,transparent,rgba(255,255,255,0.6))]" />
         <div className="relative z-10 flex items-center justify-between">
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold">Welcome back, John! 👋</h1>
+            <h1 className="text-3xl font-bold">Welcome back, {user?.email?.split('@')[0] || 'there'}! 👋</h1>
             <p className="text-white/80">
               Here's your financial overview for {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </p>
