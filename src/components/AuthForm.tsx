@@ -43,8 +43,9 @@ export default function AuthForm() {
       });
       if (signInError) throw signInError;
       setMessage("Magic link sent! Check your email.");
-    } catch (err: any) {
-      setError(err?.message ?? "Failed to send magic link");
+    } catch (err: unknown) {
+      const e = err as { message?: string } | null;
+      setError(e?.message ?? 'Failed to send magic link');
     } finally {
       setLoading(false);
     }
@@ -68,7 +69,7 @@ export default function AuthForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-black text-white rounded px-3 py-2 disabled:opacity-50"
+          className="w-full bg-primary text-primary-foreground rounded px-3 py-2 disabled:opacity-50"
         >
           {loading ? "Sending..." : "Send magic link"}
         </button>

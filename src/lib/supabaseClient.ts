@@ -10,7 +10,6 @@ export function getBrowserSupabase(): SupabaseClient | null {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseAnonKey) {
     if (typeof window !== "undefined") {
-      // eslint-disable-next-line no-console
       console.warn(
         "Supabase env not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY."
       );

@@ -1,8 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserSupabase } from "@/lib/supabaseClient";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 type Category = {
   id: string;
@@ -43,23 +52,7 @@ export default function TransactionsPage() {
     note: "",
   });
 
-  useEffect(() => {
-    (async () => {
-      if (!supabase) {
-        router.replace("/");
-        return;
-      }
-      const { data } = await supabase.auth.getUser();
-      if (!data.user) {
-        router.replace("/");
-        return;
-      }
-      setUserId(data.user.id);
-      await refreshData();
-    })().catch((e) => setError(e?.message ?? "Failed to init"));
-  }, [router, supabase]);
-
-  async function refreshData() {
+  const refreshData = useCallback(async () => {
     if (!supabase) return;
     setLoading(true);
     setError(null);
@@ -78,7 +71,7 @@ export default function TransactionsPage() {
     setCats(catRows ?? []);
     setTxs(txRows ?? []);
     setLoading(false);
-  }
+  }, [supabase]);
 
   const catMap = useMemo(() => {
     const m = new Map<string, Category>();
@@ -158,6 +151,40 @@ export default function TransactionsPage() {
     await refreshData();
   }
 
+  // Light realtime: refetch on insert/delete
+  useEffect(() => {
+    if (!supabase) return;
+    const channel = supabase
+      .channel("tx-changes")
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'transactions' },
+        () => {
+          refreshData();
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [supabase]);
+
+  useEffect(() => {
+    (async () => {
+      if (!supabase) {
+        router.replace("/");
+        return;
+      }
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) {
+        router.replace("/");
+        return;
+      }
+      setUserId(data.user.id);
+      await refreshData();
+    })().catch((e) => setError(e?.message ?? "Failed to init"));
+  }, [router, supabase, refreshData]);
+
   if (!supabase) {
     return (
       <div className="min-h-screen p-6">
@@ -177,19 +204,9 @@ export default function TransactionsPage() {
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-2xl font-semibold">Transactions</h1>
           <div className="flex gap-2">
-            <button
-              onClick={openAdd}
-              className="bg-black text-white rounded px-3 py-1.5 text-sm"
-            >
-              Add transaction
-            </button>
+            <Button onClick={openAdd}>Add transaction</Button>
             {cats.length === 0 && (
-              <button
-                onClick={seedDefaults}
-                className="border rounded px-3 py-1.5 text-sm"
-              >
-                Seed default categories
-              </button>
+              <Button variant="outline" onClick={seedDefaults}>Seed default categories</Button>
             )}
           </div>
         </div>
@@ -205,7 +222,7 @@ export default function TransactionsPage() {
             <div className="h-10 bg-gray-200 rounded animate-pulse" />
           </div>
         ) : (
-          <div className="overflow-x-auto border rounded">
+          <div className="overflow-x-auto border rounded bg-card">
             <table className="w-full text-sm">
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
@@ -235,18 +252,8 @@ export default function TransactionsPage() {
                       </td>
                       <td className="p-2 text-right">₹{Number(t.amount).toFixed(2)}</td>
                       <td className="p-2 text-right">
-                        <button
-                          onClick={() => openEdit(t.id)}
-                          className="text-xs border rounded px-2 py-1 mr-2"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleDelete(t.id)}
-                          className="text-xs border rounded px-2 py-1"
-                        >
-                          Delete
-                        </button>
+                        <Button size="sm" variant="outline" onClick={() => openEdit(t.id)} className="text-xs mr-2">Edit</Button>
+                        <Button size="sm" variant="destructive" onClick={() => handleDelete(t.id)} className="text-xs">Delete</Button>
                       </td>
                     </tr>
                   );
@@ -263,88 +270,76 @@ export default function TransactionsPage() {
           </div>
         )}
 
-        {showForm && (
-          <div className="fixed inset-0 bg-black/50 grid place-items-center p-4">
-            <div className="bg-white text-black w-full max-w-md rounded p-4">
-              <h2 className="text-lg font-semibold mb-3">
-                {editingId ? "Edit transaction" : "Add transaction"}
-              </h2>
-              <form className="space-y-3" onSubmit={handleSubmit}>
-                <div>
-                  <label className="block text-sm mb-1">Date</label>
-                  <input
-                    type="date"
-                    value={form.txn_date}
-                    onChange={(e) => setForm({ ...form, txn_date: e.target.value })}
-                    className="w-full border rounded px-3 py-2 bg-transparent"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm mb-1">Merchant</label>
-                  <input
-                    type="text"
-                    value={form.merchant}
-                    onChange={(e) => setForm({ ...form, merchant: e.target.value })}
-                    className="w-full border rounded px-3 py-2 bg-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm mb-1">Category</label>
-                  <select
-                    value={form.category_id}
-                    onChange={(e) => setForm({ ...form, category_id: e.target.value })}
-                    className="w-full border rounded px-3 py-2 bg-transparent"
-                  >
-                    <option value="">Uncategorized</option>
-                    {cats.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.emoji ?? ""} {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm mb-1">Amount</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    inputMode="decimal"
-                    value={form.amount}
-                    onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                    className="w-full border rounded px-3 py-2 bg-transparent"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm mb-1">Note</label>
-                  <input
-                    type="text"
-                    value={form.note}
-                    onChange={(e) => setForm({ ...form, note: e.target.value })}
-                    className="w-full border rounded px-3 py-2 bg-transparent"
-                  />
-                </div>
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowForm(false)}
-                    className="border rounded px-3 py-1.5 text-sm"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="bg-black text-white rounded px-3 py-1.5 text-sm"
-                  >
-                    {editingId ? "Save" : "Add"}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
+        <Dialog open={showForm} onOpenChange={setShowForm}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{editingId ? "Edit transaction" : "Add transaction"}</DialogTitle>
+              <DialogDescription>Fill the details and save the entry.</DialogDescription>
+            </DialogHeader>
+            <form className="space-y-3" onSubmit={handleSubmit}>
+              <div>
+                <label className="block text-sm mb-1">Date</label>
+                <input
+                  type="date"
+                  value={form.txn_date}
+                  onChange={(e) => setForm({ ...form, txn_date: e.target.value })}
+                  className="w-full border rounded px-3 py-2 bg-transparent"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm mb-1">Merchant</label>
+                <input
+                  type="text"
+                  value={form.merchant}
+                  onChange={(e) => setForm({ ...form, merchant: e.target.value })}
+                  className="w-full border rounded px-3 py-2 bg-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm mb-1">Category</label>
+                <select
+                  value={form.category_id}
+                  onChange={(e) => setForm({ ...form, category_id: e.target.value })}
+                  className="w-full border rounded px-3 py-2 bg-transparent"
+                >
+                  <option value="">Uncategorized</option>
+                  {cats.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.emoji ?? ""} {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm mb-1">Amount</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  inputMode="decimal"
+                  value={form.amount}
+                  onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                  className="w-full border rounded px-3 py-2 bg-transparent"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm mb-1">Note</label>
+                <input
+                  type="text"
+                  value={form.note}
+                  onChange={(e) => setForm({ ...form, note: e.target.value })}
+                  className="w-full border rounded px-3 py-2 bg-transparent"
+                />
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+                <Button type="submit">{editingId ? "Save" : "Add"}</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

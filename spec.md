@@ -19,46 +19,46 @@ Goal: Ship a small but impressive expense-tracker that showcases agentic develop
 
 2) Phased Delivery Plan — Incremental Shippable Milestones
 
-Phase 1 — Bare Bones (scaffold + auth)
+- [x] Phase 1 — Bare Bones (scaffold + auth)
 	•	Scope: Next.js app shell with Supabase client, magic-link auth, and route scaffolds; no DB writes yet.
 	•	UI: / → auth redirect, /dashboard placeholder cards; /transactions, /budgets, /settings stub pages.
 	•	Infra: .env configured; anon client only; receipts bucket can be created later.
 	•	Ship criteria: User can sign in and see basic dashboard skeleton with loading states; no data persisted.
 
-Phase 2 — Expenses CRUD (core DB + RLS)
+- [x] Phase 2 — Expenses CRUD (core DB + RLS)
 	•	Scope: Create core schema (profiles, categories, transactions) with RLS; seed default categories; CRUD for transactions.
 	•	UI: /transactions table + modal form (add/edit/delete); category select; date, amount, note, merchant.
 	•	Agent: T1 Bootstrap DB (migration + RLS); T2 Seed Defaults.
 	•	Ship criteria: Authenticated user can create/read/update/delete their own expenses; RLS enforces isolation.
 
-Phase 3 — Budgets + Dashboard (charts)
+- [x] Phase 3 — Budgets + Dashboard (charts)
 	•	Scope: Add budgets table; compute month-to-date spend; render budget progress + category donut; light realtime refetch on insert.
 	•	UI: /budgets to set current month budget; /dashboard shows progress bar, donut by category, latest 5 tx, small coach tip.
 	•	Ship criteria: Budget settable and reflected on dashboard; charts render client-side without blocking.
 
-Phase 4 — CSV Import (preview → commit)
+- [ ] Phase 4 — CSV Import (preview → commit)
 	•	Scope: Public temp upload of CSV, preview header mapping, validate sample rows, then batch insert on confirm.
 	•	API: POST /api/import → preview, then commit with {confirm:true}; storage path receipts/tmp/<uuid>.csv.
 	•	Agent: T3 CSV Import (mapping + batched inserts with transaction/rollback).
 	•	Ship criteria: User can import a CSV, see preview counts, and commit valid rows safely.
 
-Phase 5 — Receipt OCR (prefill)
+- [ ] Phase 5 — Receipt OCR (prefill)
 	•	Scope: Edge Function parse-receipt; upload receipt, get public URL, invoke OCR to prefill amount/date/merchant.
 	•	API: POST /api/receipt/prepare → returns { publicUrl } for uploaded object.
 	•	Agent: T4 Receipt OCR (fn.invoke parse-receipt).
 	•	Ship criteria: Uploading a receipt suggests prefilled fields in the add-transaction form.
 
-Phase 6 — Monthly Rollover (cron) + Insights
+- [ ] Phase 6 — Monthly Rollover (cron) + Insights 
 	•	Scope: Edge Function monthly-rollover; schedule cron (0 3 1 * *); compute lightweight insights (e.g., top merchant, variance vs last month).
 	•	Agent: T5 Schedule Rollover.
 	•	Ship criteria: Cron visible in Supabase; prior month closed and basic insights displayed on dashboard.
 
-Phase 7 — Settings + Export + Polish
+- [ ] Phase 7 — Settings + Export + Polish
 	•	Scope: Category manager (CRUD), export CSV, currency setting; agent audit logging; strengthen error handling and empty states.
 	•	UI: /settings for category CRUD and export; polish forms with zod; subscribe to inserts for toast + refetch.
 	•	Ship criteria: Settings and export work reliably; DoD checklist mostly green.
 
-Phase 8 — Optional/Nice-to-have
+- [ ] Phase 8 — Optional/Nice-to-have
 	•	Scope: Per-category budget allocations, category auto-suggest (LLM), vector search on notes/merchants, PWA install + offline draft.
 	•	Agent: T6 Insights (optional) and any AI-assisted classification.
 	•	Ship criteria: Non-blocking enhancements; demo-ready if time permits.
@@ -310,12 +310,12 @@ All server routes must verify user session via Supabase auth helpers.
 ⸻
 
 12) Definition of Done (acceptance)
-	•	SQL migrations & RLS checked in; re-runnable without error.
-	•	parse-receipt + monthly-rollover functions deployed.
-	•	UI routes: /dashboard, /transactions, /budgets, /settings functional.
-	•	CSV import supports preview + confirmed write; handles basic INR formatting.
-	•	Realtime toast on new transaction; charts render without blocking.
-	•	README: Re-run demo in 5 minutes with copy-pasteable agent blocks.
+	- [x] SQL migrations & RLS checked in; re-runnable without error.
+	- [ ] parse-receipt + monthly-rollover functions deployed.
+	- [x] UI routes: /dashboard, /transactions, /budgets, /settings functional.
+	- [ ] CSV import supports preview + confirmed write; handles basic INR formatting.
+	- [ ] Realtime toast on new transaction; charts render without blocking. (Realtime refetch implemented)
+	- [x] README: Re-run demo in 5 minutes with copy-pasteable agent blocks.
 
 ⸻
 
