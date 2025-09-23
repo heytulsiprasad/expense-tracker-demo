@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { TrendingUp, TrendingDown, DollarSign, CreditCard, Target, PiggyBank, ArrowUpRight, ArrowDownRight, Activity, Sparkles } from "lucide-react"
+import { TrendingUp, DollarSign, CreditCard, Target, PiggyBank, ArrowUpRight, ArrowDownRight, Activity, Sparkles } from "lucide-react"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -244,7 +244,7 @@ export function MetricCardsGrid({
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-lg font-semibold">Savings Goal Progress</CardTitle>
-                  <p className="text-sm text-muted-foreground mt-1">Keep going! You're doing great!</p>
+                  <p className="text-sm text-muted-foreground mt-1">Keep going! You&apos;re doing great!</p>
                 </div>
                 <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-lg shadow-yellow-500/30">
                   <PiggyBank className="h-6 w-6 text-white" />

@@ -6,12 +6,10 @@ import { usePathname } from "next/navigation"
 import { useAuth } from "@/components/auth-provider"
 import {
   BarChart3,
-  CreditCard,
   DollarSign,
   Home,
   PieChart,
   Settings,
-  TrendingUp,
   Wallet,
   Receipt,
   Target,

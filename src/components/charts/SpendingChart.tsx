@@ -7,7 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
-  ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
@@ -18,18 +17,15 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   XAxis,
   YAxis,
   Tooltip,
-  Legend,
   PieChart,
   Pie,
   Cell,
 } from "recharts"
-import { TrendingUp, TrendingDown, Calendar, Download, Filter } from "lucide-react"
+import { TrendingUp, TrendingDown, Download } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const monthlyData = [

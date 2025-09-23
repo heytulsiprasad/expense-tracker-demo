@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ChevronDown, Search, Filter, ArrowUpDown, MoreHorizontal, Eye, Edit, Trash2 } from "lucide-react"
+import { Search, ArrowUpDown, MoreHorizontal, Eye, Edit, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -76,7 +76,7 @@ export function TransactionTable({
 
   // Filter and sort transactions
   const filteredAndSortedTransactions = React.useMemo(() => {
-    let filtered = transactions.filter((transaction) => {
+    const filtered = transactions.filter((transaction) => {
       const matchesSearch =
         (transaction.merchant?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false) ||
         (transaction.description?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false) ||
@@ -97,7 +97,8 @@ export function TransactionTable({
 
     // Sort transactions
     filtered.sort((a, b) => {
-      let aValue: any, bValue: any
+      let aValue: string | number | Date
+      let bValue: string | number | Date
 
       switch (sortField) {
         case "date":
