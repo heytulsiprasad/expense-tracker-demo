@@ -1,102 +1,75 @@
-Expense Tracker — Phase 1 (Scaffold + Auth)
+# Expense Tracker
 
-This is a Next.js App Router project scaffolded for the expense-tracker demo. Phase 1 includes Supabase client setup, magic-link authentication, and route stubs.
+A modern expense tracking application built with Next.js 15, Supabase, and shadcn/ui components.
+
+## Features
+
+✅ **Authentication** - Magic link authentication via Supabase
+✅ **Modern UI** - Built with shadcn/ui components and Tailwind CSS
+✅ **Dashboard** - Overview with spending analytics and charts
+✅ **Transactions** - Full CRUD operations for expense tracking
+✅ **Categories** - Customizable expense categories with emojis
+✅ **RLS Security** - Row Level Security for user data isolation
+
+## Tech Stack
+
+- **Framework:** Next.js 15 (App Router)
+- **Database:** Supabase (PostgreSQL)
+- **UI Components:** shadcn/ui
+- **Styling:** Tailwind CSS
+- **Charts:** Recharts via shadcn/ui
+- **Authentication:** Supabase Auth
 
 ## Getting Started
 
-First, configure environment variables:
+1. **Setup Environment Variables**
+   ```bash
+   cp .env.local.example .env.local
+   ```
+   Add your Supabase credentials to `.env.local`
 
-1) Copy `.env.local.example` to `.env.local` and set values:
+2. **Install Dependencies**
+   ```bash
+   pnpm install
+   ```
 
-```
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-```
+3. **Run Development Server**
+   ```bash
+   pnpm dev
+   ```
 
-2) Install dependencies:
+4. **Setup Database** (if not already done)
+   - Run migrations in `migrations/` folder
+   - Seed default categories
 
-```
-npm install
-```
+## Routes
 
-3) Run the development server:
+- `/` - Landing page with authentication
+- `/dashboard` - Main dashboard with spending overview
+- `/transactions` - Manage expenses and income
+- `/budgets` - Budget management (coming soon)
+- `/settings` - User settings (coming soon)
+
+## Database Schema
+
+The app uses the following main tables:
+- `categories` - Expense categories with emojis
+- `transactions` - User transactions with amounts and dates
+- Row Level Security (RLS) policies ensure data isolation
+
+## Development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# Run development server
 pnpm dev
-# or
-bun dev
+
+# Build for production
+pnpm build
+
+# Start production server
+pnpm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). If authenticated you are redirected to `/dashboard`; otherwise you’ll see a magic-link sign-in form.
+## License
 
-Routes added in Phase 1:
-
-- `/` → Auth redirect + magic-link sign-in
-- `/dashboard` → Placeholder cards with loading states
-- `/transactions`, `/budgets`, `/settings` → Stub pages
-
-Notes:
-- UI uses the Supabase anon client only.
-- No database schema or writes are implemented in this phase.
-
-## Phase 2 — Expenses CRUD (DB + RLS)
-
-Run the migrations and enable RLS, then seed default categories. You can use the Supabase MCP agent (recommended) by pasting these Agent Instruction Blocks into your IDE agent:
-
-Create tables + RLS
-
-```
-<agent-task name="bootstrap-db" intent="migrate" dryRun="false">
-  <tool>db.migrate</tool>
-  <inputs>{"sql": "<PASTE contents of migrations/000_bootstrap.sql then migrations/010_rls.sql>"}</inputs>
-  <success-criteria>
-    - Tables exist; RLS enabled; no duplicate constraints.
-    - Operation is idempotent (re-running causes no errors).
-  </success-criteria>
-</agent-task>
-```
-
-Seed categories
-
-```
-<agent-task name="seed-default-categories" intent="seed" dryRun="false">
-  <tool>db.seed</tool>
-  <inputs>{
-    "table": "categories",
-    "rows": [
-      {"user_id": "$auth.uid", "name": "Food",      "emoji": "🍲", "is_default": true},
-      {"user_id": "$auth.uid", "name": "Transport", "emoji": "🛵", "is_default": true},
-      {"user_id": "$auth.uid", "name": "Bills",     "emoji": "💡", "is_default": true},
-      {"user_id": "$auth.uid", "name": "Fun",       "emoji": "🎉", "is_default": true},
-      {"user_id": "$auth.uid", "name": "Shopping",  "emoji": "🛍️", "is_default": true},
-      {"user_id": "$auth.uid", "name": "Other",     "emoji": "📦", "is_default": true}
-    ]
-  }</inputs>
-  <success-criteria>
-    - 6 rows inserted or already present (unique on user_id,name).
-  </success-criteria>
-</agent-task>
-```
-
-Manual fallback: Open `/transactions` and click “Seed default categories” (client-side insert via RLS).
-
-Once the schema exists, `/transactions` lets you add, edit, and delete your own expenses. RLS enforces per-user isolation.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
