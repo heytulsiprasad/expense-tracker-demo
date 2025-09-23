@@ -12,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MetricCardsGrid } from "@/components/metric-cards";
 import { TransactionTable } from "@/components/transaction-table";
 import BudgetProgress from "@/components/BudgetProgress";
@@ -24,9 +23,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { getBrowserSupabase } from "@/lib/supabaseClient";
 import {
   PlusCircle,
-  TrendingUp,
   BarChart3,
-  Calendar,
   ArrowRight,
   Sparkles,
   Wallet,
@@ -167,7 +164,7 @@ export default function Home() {
           <div className="space-y-2">
             <h1 className="text-3xl font-bold">Welcome back, {user?.email?.split('@')[0] || 'there'}! 👋</h1>
             <p className="text-white/80">
-              Here's your financial overview for {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              Here&apos;s your financial overview for {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </p>
           </div>
           <div className="flex items-center gap-3">

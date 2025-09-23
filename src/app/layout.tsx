@@ -1,15 +1,13 @@
 "use client"
 
-import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeProvider } from "@/components/theme-provider";
-import { AuthProvider, useAuth } from "@/components/auth-provider";
+import { AuthProvider } from "@/components/auth-provider";
 import { Sidebar } from "@/components/sidebar";
 import { Header } from "@/components/header";
 import { Toaster } from "@/components/ui/sonner";
-import { getBrowserSupabase } from "@/lib/supabaseClient";
 import "./globals.css";
 
 const geistSans = Geist({

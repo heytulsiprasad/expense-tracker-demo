@@ -2,10 +2,9 @@
 
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { Bell, Search, Plus, User, LogOut, Settings, CreditCard, Moon, Sun, Sparkles, TrendingUp, Command } from "lucide-react"
+import { Bell, Search, Plus, User, LogOut, Settings, CreditCard, Sparkles, TrendingUp } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import {
   DropdownMenu,
   DropdownMenuContent,

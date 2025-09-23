@@ -167,7 +167,7 @@ export default function TransactionsPage() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [supabase]);
+  }, [supabase, refreshData]);
 
   useEffect(() => {
     (async () => {

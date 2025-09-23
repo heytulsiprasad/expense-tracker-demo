@@ -12,7 +12,7 @@ app.use(cors());
 
 // Load the OpenAPI specification
 const swaggerDocument = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '../public/api-docs.json'), 'utf8')
+  fs.readFileSync(path.join(__dirname, 'api-docs.json'), 'utf8')
 );
 
 // Update the server URL with environment variable if available

@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -18,7 +17,6 @@ import {
   Target,
   Receipt,
   Mail,
-  Lock,
   ArrowRight
 } from "lucide-react"
 
@@ -26,7 +24,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [loading, setLoading] = useState(false)
   const [isSignUp, setIsSignUp] = useState(false)
-  const router = useRouter()
   const supabase = getBrowserSupabase()
 
   const handleAuth = async (e: React.FormEvent) => {
@@ -54,8 +51,8 @@ export default function LoginPage() {
         if (error) throw error
         toast.success("Check your email for the login link!")
       }
-    } catch (error: any) {
-      toast.error(error.message || "An error occurred")
+    } catch (error) {
+      toast.error((error as Error).message || "An error occurred")
     } finally {
       setLoading(false)
     }
