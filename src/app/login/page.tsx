@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { getBrowserSupabase } from "@/lib/supabaseClient"
+import { useProject } from "@/contexts/ProjectContext"
 import { toast } from "sonner"
 import {
   Sparkles,
@@ -28,6 +29,7 @@ export default function LoginPage() {
   const [isSignUp, setIsSignUp] = useState(false)
   const router = useRouter()
   const supabase = getBrowserSupabase()
+  const { projectName } = useProject()
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -92,7 +94,7 @@ export default function LoginPage() {
             <div className="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
               <Wallet className="h-6 w-6 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-white">ExpenseTracker Pro</h1>
+            <h1 className="text-2xl font-bold text-white">{projectName}</h1>
           </div>
 
           <div className="space-y-8">
@@ -122,7 +124,7 @@ export default function LoginPage() {
         </div>
 
         <div className="relative z-10 text-white/60 text-sm">
-          © 2025 ExpenseTracker Pro. All rights reserved.
+          © 2025 {projectName}. All rights reserved.
         </div>
 
         {/* Decorative Elements */}

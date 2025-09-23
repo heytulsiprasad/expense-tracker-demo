@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useAuth } from "@/components/auth-provider"
+import { useProject } from "@/contexts/ProjectContext"
 import {
   BarChart3,
   CreditCard,
@@ -104,6 +105,7 @@ const secondaryNavigation = [
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const pathname = usePathname()
   const { user } = useAuth()
+  const { projectName } = useProject()
 
   const QuickStats = () => (
     <div className="p-4 space-y-4">
@@ -160,7 +162,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               </div>
               <div>
                 <h1 className="font-bold text-lg bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                  ExpenseTracker
+                  {projectName}
                 </h1>
                 <p className="text-xs text-muted-foreground">Premium Edition</p>
               </div>

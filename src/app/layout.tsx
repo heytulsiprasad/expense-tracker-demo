@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider, useAuth } from "@/components/auth-provider";
+import { ProjectProvider, useProject } from "@/contexts/ProjectContext";
 import { Sidebar } from "@/components/sidebar";
 import { Header } from "@/components/header";
 import { Toaster } from "@/components/ui/sonner";
@@ -26,6 +27,11 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const pathname = usePathname();
   const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const { projectName } = useProject();
+
+  useEffect(() => {
+    document.title = projectName;
+  }, [projectName]);
 
   // Don't show sidebar/header on auth pages
   if (isAuthPage) {
@@ -74,7 +80,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AuthProvider>
-            <LayoutContent>{children}</LayoutContent>
+            <ProjectProvider>
+              <LayoutContent>{children}</LayoutContent>
+            </ProjectProvider>
           </AuthProvider>
           <Toaster />
         </ThemeProvider>

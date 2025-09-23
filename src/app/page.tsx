@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
+import { useProject } from "@/contexts/ProjectContext";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -46,6 +47,7 @@ export default function Home() {
   const supabase = getBrowserSupabase();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const { projectName } = useProject();
   const [loading, setLoading] = useState(true);
   const [budget, setBudget] = useState<number | null>(null);
   const [txs, setTxs] = useState<Tx[]>([]);
@@ -124,7 +126,7 @@ export default function Home() {
               <Wallet className="h-8 w-8 text-white" />
             </div>
             <CardTitle className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-              Expense Tracker Pro
+              {projectName}
             </CardTitle>
             <CardDescription className="text-base">
               Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to enable auth and data.
