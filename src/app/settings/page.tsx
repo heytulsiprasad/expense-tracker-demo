@@ -8,22 +8,35 @@ import { Label } from "@/components/ui/label";
 import { useProject } from "@/contexts/ProjectContext";
 import { toast } from "sonner";
 
+/**
+ * Renders the settings page, allowing users to customize the project name
+ * and manage their profile.
+ */
 export default function SettingsPage() {
   const { projectName, setProjectName } = useProject();
   const [newProjectName, setNewProjectName] = useState(projectName);
   const [profileEmail, setProfileEmail] = useState("");
   const [currency, setCurrency] = useState("INR");
 
+  /**
+   * Handles submission of the project name update form.
+   * @param e The form event.
+   */
   const handleProjectNameSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newProjectName.trim()) {
-      setProjectName(newProjectName.trim());
-      toast.success("Project name updated successfully!");
-    } else {
+    const trimmedName = newProjectName.trim();
+    if (!trimmedName) {
       toast.error("Project name cannot be empty");
+      return;
     }
+    setProjectName(trimmedName);
+    toast.success("Project name updated successfully!");
   };
 
+  /**
+   * Handles submission of the profile settings form.
+   * @param e The form event.
+   */
   const handleProfileSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     toast.success("Profile settings saved!");
